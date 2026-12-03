@@ -14,7 +14,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('profile', [AuthController::class, 'profile']);
 
     // BREAD: Create
-    Route::post('/blogs', [BlogController::class, 'add']);
+    Route::middleware('abilities:blogs:create')->group(function () {
+        Route::post('/blogs', [BlogController::class, 'add']);
+    });
 
     // BREAD: Read
     Route::middleware('abilities:blogs:read')->group(function () {

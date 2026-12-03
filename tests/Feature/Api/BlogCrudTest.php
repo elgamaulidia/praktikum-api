@@ -7,7 +7,7 @@ use App\Models\User;
 uses(LazilyRefreshDatabase::class);
 
 it('create dan simpan blog testing', function () {
-    Sanctum::actingAs(User::factory()->create());
+    Sanctum::actingAs(User::factory()->create(), ['blogs:create']);
     $payload = ['title' => 'Catatan baru', 'content' => 'Isi blog'];
 
     $response = $this->postJson('/api/blogs', $payload)
