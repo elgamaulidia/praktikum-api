@@ -1,171 +1,669 @@
 {
-    "openapi": "3.0.3",
-    "info": {
-      "title": "Praktikum API - Blog",
-      "description": "Dokumentasi API BREAD (Browse, Read, Edit, Add, Delete) untuk data Blog.",
-      "version": "1.0.0"
-    },
-    "servers": [
-      {
-        "url": "http://praktikum-api.test/api",
-        "description": "Server lokal"
-      }
-    ],
-    "tags": [
-      { "name": "Blog", "description": "Operasi BREAD pada data blog" }
-    ],
-    "paths": {
-      "/blogs": {
-        "get": {
-          "tags": ["Blog"],
-          "summary": "B (Browse) - Menampilkan semua blog",
-          "responses": {
-            "200": {
-              "description": "Daftar blog berhasil ditampilkan",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "data": {
-                        "type": "array",
-                        "items": { "$ref": "#/components/schemas/Blog" }
-                      }
+    "openapi":  "3.0.3",
+    "info":  {
+                 "title":  "Praktikum API - Blog",
+                 "description":  "Dokumentasi REST API Blog menggunakan Laravel Sanctum dengan fitur Authentication, Authorization, Token Abilities, dan BREAD.",
+                 "version":  "1.1.0"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://127.0.0.1:8000/api",
+                        "description":  "Server lokal Laravel melalui php artisan serve"
                     }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "post": {
-          "tags": ["Blog"],
-          "summary": "A (Add) - Menambahkan blog baru",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/BlogInput" }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Blog berhasil ditambahkan",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" },
-                      "data": { "$ref": "#/components/schemas/Blog" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/blog/{id}": {
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "ID blog",
-            "schema": { "type": "integer" },
-            "example": 1
-          }
-        ],
-        "get": {
-          "tags": ["Blog"],
-          "summary": "R (Read) - Menampilkan detail blog berdasarkan id",
-          "responses": {
-            "200": {
-              "description": "Detail blog berhasil ditampilkan",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" },
-                      "data": { "$ref": "#/components/schemas/Blog" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "put": {
-          "tags": ["Blog"],
-          "summary": "E (Edit) - Mengubah blog berdasarkan id",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/BlogInput" }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Blog berhasil diubah",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "delete": {
-          "tags": ["Blog"],
-          "summary": "D (Delete) - Menghapus blog berdasarkan id",
-          "responses": {
-            "200": {
-              "description": "Blog berhasil dihapus",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "message": { "type": "string" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "components": {
-      "schemas": {
-        "Blog": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "integer", "example": 1 },
-            "title": { "type": "string", "example": "Belajar Laravel" },
-            "content": { "type": "string", "nullable": true, "example": "Membuat REST API sederhana" },
-            "created_at": { "type": "string", "format": "date-time" },
-            "updated_at": { "type": "string", "format": "date-time" }
-          }
-        },
-        "BlogInput": {
-          "type": "object",
-          "required": ["title"],
-          "properties": {
-            "title": { "type": "string", "example": "Belajar Laravel" },
-            "content": { "type": "string", "example": "Membuat REST API sederhana" }
-          }
-        }
-      }
-    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Authentication",
+                     "description":  "Registrasi, login, logout, dan profil pengguna"
+                 },
+                 {
+                     "name":  "Blog",
+                     "description":  "Operasi BREAD pada data blog"
+                 }
+             ],
+    "paths":  {
+                  "/register":  {
+                                    "post":  {
+                                                 "tags":  [
+                                                              "Authentication"
+                                                          ],
+                                                 "summary":  "Register - Mendaftarkan pengguna baru",
+                                                 "operationId":  "register",
+                                                 "requestBody":  {
+                                                                     "required":  true,
+                                                                     "content":  {
+                                                                                     "application/json":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/RegisterRequest"
+                                                                                                                         }
+                                                                                                          }
+                                                                                 }
+                                                                 },
+                                                 "responses":  {
+                                                                   "201":  {
+                                                                               "description":  "User created successfully",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/RegisterResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           },
+                                                                   "422":  {
+                                                                               "description":  "Validasi gagal",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/ValidationError"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           }
+                                                               }
+                                             }
+                                },
+                  "/login":  {
+                                 "post":  {
+                                              "tags":  [
+                                                           "Authentication"
+                                                       ],
+                                              "summary":  "Login - Mendapatkan token Sanctum",
+                                              "operationId":  "login",
+                                              "description":  "Login menggunakan email dan password. Mode menentukan abilities token. Jika mode tidak dikirim, sistem menggunakan read.",
+                                              "requestBody":  {
+                                                                  "required":  true,
+                                                                  "content":  {
+                                                                                  "application/json":  {
+                                                                                                           "schema":  {
+                                                                                                                          "$ref":  "#/components/schemas/LoginRequest"
+                                                                                                                      }
+                                                                                                       }
+                                                                              }
+                                                              },
+                                              "responses":  {
+                                                                "200":  {
+                                                                            "description":  "Login berhasil dan token berhasil dibuat",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "$ref":  "#/components/schemas/LoginResponse"
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        },
+                                                                "422":  {
+                                                                            "description":  "Validasi atau kredensial tidak valid",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "$ref":  "#/components/schemas/ValidationError"
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        }
+                                                            }
+                                          }
+                             },
+                  "/logout":  {
+                                  "post":  {
+                                               "tags":  [
+                                                            "Authentication"
+                                                        ],
+                                               "summary":  "Logout - Menghapus token aktif",
+                                               "operationId":  "logout",
+                                               "security":  [
+                                                                {
+                                                                    "bearerAuth":  [
+
+                                                                                   ]
+                                                                }
+                                                            ],
+                                               "responses":  {
+                                                                 "200":  {
+                                                                             "description":  "Logout berhasil",
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/MessageResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         }
+                                                                         },
+                                                                 "401":  {
+                                                                             "description":  "Tidak terautentikasi"
+                                                                         }
+                                                             }
+                                           }
+                              },
+                  "/profile":  {
+                                   "get":  {
+                                               "tags":  [
+                                                            "Authentication"
+                                                        ],
+                                               "summary":  "Profile - Menampilkan profil pengguna",
+                                               "operationId":  "profile",
+                                               "security":  [
+                                                                {
+                                                                    "bearerAuth":  [
+
+                                                                                   ]
+                                                                }
+                                                            ],
+                                               "responses":  {
+                                                                 "200":  {
+                                                                             "description":  "Profil pengguna berhasil ditampilkan",
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/ProfileResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         }
+                                                                         },
+                                                                 "401":  {
+                                                                             "description":  "Tidak terautentikasi"
+                                                                         }
+                                                             }
+                                           }
+                               },
+                  "/blogs":  {
+                                 "get":  {
+                                             "tags":  [
+                                                          "Blog"
+                                                      ],
+                                             "summary":  "B (Browse) - Menampilkan semua blog",
+                                             "operationId":  "browseBlogs",
+                                             "description":  "Memerlukan autentikasi Sanctum dan ability blogs:read. Menampilkan seluruh daftar blog beserta informasi pengguna.",
+                                             "security":  [
+                                                              {
+                                                                  "bearerAuth":  [
+
+                                                                                 ]
+                                                              }
+                                                          ],
+                                             "responses":  {
+                                                               "200":  {
+                                                                           "description":  "Daftar blog berhasil ditampilkan",
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/BlogBrowseResponse"
+                                                                                                                               }
+                                                                                                                }
+                                                                                       }
+                                                                       },
+                                                               "401":  {
+                                                                           "description":  "Tidak terautentikasi"
+                                                                       },
+                                                               "403":  {
+                                                                           "description":  "Token tidak memiliki ability blogs:read"
+                                                                       }
+                                                           }
+                                         },
+                                 "post":  {
+                                              "tags":  [
+                                                           "Blog"
+                                                       ],
+                                              "summary":  "A (Add) - Menambahkan blog baru",
+                                              "operationId":  "addBlog",
+                                              "description":  "Memerlukan autentikasi Sanctum dan ability blogs:create. Blog baru otomatis dikaitkan dengan pengguna yang sedang login.",
+                                              "security":  [
+                                                               {
+                                                                   "bearerAuth":  [
+
+                                                                                  ]
+                                                               }
+                                                           ],
+                                              "requestBody":  {
+                                                                  "required":  true,
+                                                                  "content":  {
+                                                                                  "application/json":  {
+                                                                                                           "schema":  {
+                                                                                                                          "$ref":  "#/components/schemas/BlogInput"
+                                                                                                                      }
+                                                                                                       }
+                                                                              }
+                                                              },
+                                              "responses":  {
+                                                                "401":  {
+                                                                            "description":  "Tidak terautentikasi"
+                                                                        },
+                                                                "403":  {
+                                                                            "description":  "Token tidak memiliki ability blogs:create"
+                                                                        },
+                                                                "422":  {
+                                                                            "description":  "Validasi input gagal"
+                                                                        },
+                                                                "200":  {
+                                                                            "description":  "Blog berhasil ditambahkan",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "$ref":  "#/components/schemas/BlogMutationResponse"
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        }
+                                                            }
+                                          }
+                             },
+                  "/blog/{id}":  {
+                                     "parameters":  [
+                                                        {
+                                                            "name":  "id",
+                                                            "in":  "path",
+                                                            "required":  true,
+                                                            "description":  "ID blog",
+                                                            "schema":  {
+                                                                           "type":  "integer",
+                                                                           "example":  1
+                                                                       }
+                                                        }
+                                                    ],
+                                     "get":  {
+                                                 "tags":  [
+                                                              "Blog"
+                                                          ],
+                                                 "summary":  "R (Read) - Menampilkan detail blog",
+                                                 "operationId":  "readBlog",
+                                                 "description":  "Memerlukan ability blogs:read. Pengguna hanya dapat melihat detail blog miliknya sendiri.",
+                                                 "security":  [
+                                                                  {
+                                                                      "bearerAuth":  [
+
+                                                                                     ]
+                                                                  }
+                                                              ],
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "Detail blog berhasil ditampilkan",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/BlogDetailResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           },
+                                                                   "401":  {
+                                                                               "description":  "Tidak terautentikasi"
+                                                                           },
+                                                                   "403":  {
+                                                                               "description":  "Bukan pemilik blog atau tidak memiliki ability"
+                                                                           },
+                                                                   "404":  {
+                                                                               "description":  "Blog tidak ditemukan"
+                                                                           }
+                                                               }
+                                             },
+                                     "put":  {
+                                                 "tags":  [
+                                                              "Blog"
+                                                          ],
+                                                 "summary":  "E (Edit) - Mengubah blog",
+                                                 "operationId":  "editBlog",
+                                                 "description":  "Memerlukan ability blogs:update. Pengguna hanya dapat mengubah blog miliknya sendiri.",
+                                                 "security":  [
+                                                                  {
+                                                                      "bearerAuth":  [
+
+                                                                                     ]
+                                                                  }
+                                                              ],
+                                                 "requestBody":  {
+                                                                     "required":  true,
+                                                                     "content":  {
+                                                                                     "application/json":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/BlogInput"
+                                                                                                                         }
+                                                                                                          }
+                                                                                 }
+                                                                 },
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "Blog berhasil diubah",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/BlogMutationResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           },
+                                                                   "401":  {
+                                                                               "description":  "Tidak terautentikasi"
+                                                                           },
+                                                                   "403":  {
+                                                                               "description":  "Bukan pemilik blog atau tidak memiliki ability"
+                                                                           },
+                                                                   "404":  {
+                                                                               "description":  "Blog tidak ditemukan"
+                                                                           },
+                                                                   "422":  {
+                                                                               "description":  "Validasi input gagal"
+                                                                           }
+                                                               }
+                                             },
+                                     "delete":  {
+                                                    "tags":  [
+                                                                 "Blog"
+                                                             ],
+                                                    "summary":  "D (Delete) - Menghapus blog",
+                                                    "operationId":  "deleteBlog",
+                                                    "description":  "Memerlukan ability blogs:delete. Pengguna hanya dapat menghapus blog miliknya sendiri.",
+                                                    "security":  [
+                                                                     {
+                                                                         "bearerAuth":  [
+
+                                                                                        ]
+                                                                     }
+                                                                 ],
+                                                    "responses":  {
+                                                                      "200":  {
+                                                                                  "description":  "Blog berhasil dihapus",
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "$ref":  "#/components/schemas/MessageResponse"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              }
+                                                                              },
+                                                                      "401":  {
+                                                                                  "description":  "Tidak terautentikasi"
+                                                                              },
+                                                                      "403":  {
+                                                                                  "description":  "Bukan pemilik blog atau tidak memiliki ability"
+                                                                              },
+                                                                      "404":  {
+                                                                                  "description":  "Blog tidak ditemukan"
+                                                                              }
+                                                                  }
+                                                }
+                                 }
+              },
+    "components":  {
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "Sanctum Personal Access Token",
+                                                                  "description":  "Masukkan token hasil login dengan format Bearer Token."
+                                                              }
+                                           },
+                       "schemas":  {
+                                       "RegisterRequest":  {
+                                                               "type":  "object",
+                                                               "required":  [
+                                                                                "name",
+                                                                                "email",
+                                                                                "password",
+                                                                                "password_confirmation"
+                                                                            ],
+                                                               "properties":  {
+                                                                                  "name":  {
+                                                                                               "type":  "string",
+                                                                                               "maxLength":  255,
+                                                                                               "example":  "Elga"
+                                                                                           },
+                                                                                  "email":  {
+                                                                                                "type":  "string",
+                                                                                                "format":  "email",
+                                                                                                "example":  "elga@example.com"
+                                                                                            },
+                                                                                  "password":  {
+                                                                                                   "type":  "string",
+                                                                                                   "minLength":  8,
+                                                                                                   "example":  "password123"
+                                                                                               },
+                                                                                  "password_confirmation":  {
+                                                                                                                "type":  "string",
+                                                                                                                "example":  "password123"
+                                                                                                            }
+                                                                              }
+                                                           },
+                                       "RegisterResponse":  {
+                                                                "type":  "object",
+                                                                "properties":  {
+                                                                                   "message":  {
+                                                                                                   "type":  "string",
+                                                                                                   "example":  "User created successfully"
+                                                                                               },
+                                                                                   "user":  {
+                                                                                                "$ref":  "#/components/schemas/UserSummary"
+                                                                                            }
+                                                                               }
+                                                            },
+                                       "LoginRequest":  {
+                                                            "type":  "object",
+                                                            "required":  [
+                                                                             "email",
+                                                                             "password"
+                                                                         ],
+                                                            "properties":  {
+                                                                               "email":  {
+                                                                                             "type":  "string",
+                                                                                             "format":  "email",
+                                                                                             "example":  "elga@example.com"
+                                                                                         },
+                                                                               "password":  {
+                                                                                                "type":  "string",
+                                                                                                "example":  "password123"
+                                                                                            },
+                                                                               "mode":  {
+                                                                                            "type":  "string",
+                                                                                            "enum":  [
+                                                                                                         "read",
+                                                                                                         "edit",
+                                                                                                         "delete",
+                                                                                                         "manage"
+                                                                                                     ],
+                                                                                            "default":  "read",
+                                                                                            "description":  "read memberikan blogs:read; edit memberikan blogs:read dan blogs:update; delete memberikan blogs:read dan blogs:delete; manage memberikan blogs:read, blogs:update, blogs:create, dan blogs:delete."
+                                                                                        }
+                                                                           }
+                                                        },
+                                       "LoginResponse":  {
+                                                             "type":  "object",
+                                                             "properties":  {
+                                                                                "token_type":  {
+                                                                                                   "type":  "string",
+                                                                                                   "example":  "Bearer"
+                                                                                               },
+                                                                                "token":  {
+                                                                                              "type":  "string",
+                                                                                              "description":  "Personal access token dari Laravel Sanctum"
+                                                                                          },
+                                                                                "abilities":  {
+                                                                                                  "type":  "array",
+                                                                                                  "items":  {
+                                                                                                                "type":  "string"
+                                                                                                            },
+                                                                                                  "example":  [
+                                                                                                                  "blogs:read"
+                                                                                                              ]
+                                                                                              }
+                                                                            }
+                                                         },
+                                       "ProfileResponse":  {
+                                                               "type":  "object",
+                                                               "properties":  {
+                                                                                  "message":  {
+                                                                                                  "type":  "string",
+                                                                                                  "example":  "User Elga"
+                                                                                              }
+                                                                              }
+                                                           },
+                                       "MessageResponse":  {
+                                                               "type":  "object",
+                                                               "properties":  {
+                                                                                  "message":  {
+                                                                                                  "type":  "string",
+                                                                                                  "example":  "Berhasil"
+                                                                                              }
+                                                                              }
+                                                           },
+                                       "UserSummary":  {
+                                                           "type":  "object",
+                                                           "properties":  {
+                                                                              "id":  {
+                                                                                         "type":  "integer",
+                                                                                         "example":  1
+                                                                                     },
+                                                                              "name":  {
+                                                                                           "type":  "string",
+                                                                                           "example":  "Elga"
+                                                                                       },
+                                                                              "email":  {
+                                                                                            "type":  "string",
+                                                                                            "format":  "email",
+                                                                                            "example":  "elga@example.com"
+                                                                                        }
+                                                                          }
+                                                       },
+                                       "BlogInput":  {
+                                                         "type":  "object",
+                                                         "required":  [
+                                                                          "title",
+                                                                          "content"
+                                                                      ],
+                                                         "properties":  {
+                                                                            "title":  {
+                                                                                          "type":  "string",
+                                                                                          "maxLength":  255,
+                                                                                          "example":  "Belajar Laravel"
+                                                                                      },
+                                                                            "content":  {
+                                                                                            "type":  "string",
+                                                                                            "example":  "Membuat REST API sederhana"
+                                                                                        }
+                                                                        }
+                                                     },
+                                       "BlogRecord":  {
+                                                          "type":  "object",
+                                                          "properties":  {
+                                                                             "id":  {
+                                                                                        "type":  "integer",
+                                                                                        "example":  1
+                                                                                    },
+                                                                             "user_id":  {
+                                                                                             "type":  "integer",
+                                                                                             "nullable":  true,
+                                                                                             "example":  1
+                                                                                         },
+                                                                             "title":  {
+                                                                                           "type":  "string",
+                                                                                           "example":  "Belajar Laravel"
+                                                                                       },
+                                                                             "content":  {
+                                                                                             "type":  "string",
+                                                                                             "nullable":  true,
+                                                                                             "example":  "Membuat REST API sederhana"
+                                                                                         },
+                                                                             "created_at":  {
+                                                                                                "type":  "string",
+                                                                                                "format":  "date-time",
+                                                                                                "nullable":  true
+                                                                                            },
+                                                                             "updated_at":  {
+                                                                                                "type":  "string",
+                                                                                                "format":  "date-time",
+                                                                                                "nullable":  true
+                                                                                            }
+                                                                         }
+                                                      },
+                                       "BlogListItem":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "id":  {
+                                                                                          "type":  "integer",
+                                                                                          "example":  1
+                                                                                      },
+                                                                               "title":  {
+                                                                                             "type":  "string",
+                                                                                             "example":  "Belajar Laravel"
+                                                                                         },
+                                                                               "content":  {
+                                                                                               "type":  "string",
+                                                                                               "nullable":  true,
+                                                                                               "example":  "Membuat REST API sederhana"
+                                                                                           },
+                                                                               "date":  {
+                                                                                            "type":  "string",
+                                                                                            "nullable":  true,
+                                                                                            "example":  "2 hours ago"
+                                                                                        },
+                                                                               "user":  {
+                                                                                            "type":  "object",
+                                                                                            "properties":  {
+                                                                                                               "id":  {
+                                                                                                                          "type":  "integer",
+                                                                                                                          "nullable":  true,
+                                                                                                                          "example":  1
+                                                                                                                      },
+                                                                                                               "name":  {
+                                                                                                                            "type":  "string",
+                                                                                                                            "nullable":  true,
+                                                                                                                            "example":  "Elga"
+                                                                                                                        }
+                                                                                                           }
+                                                                                        }
+                                                                           }
+                                                        },
+                                       "BlogBrowseResponse":  {
+                                                                  "type":  "object",
+                                                                  "properties":  {
+                                                                                     "data":  {
+                                                                                                  "type":  "array",
+                                                                                                  "items":  {
+                                                                                                                "$ref":  "#/components/schemas/BlogListItem"
+                                                                                                            }
+                                                                                              }
+                                                                                 }
+                                                              },
+                                       "BlogDetailResponse":  {
+                                                                  "type":  "object",
+                                                                  "properties":  {
+                                                                                     "message":  {
+                                                                                                     "type":  "string",
+                                                                                                     "example":  "Detail blog berhasil ditampilkan"
+                                                                                                 },
+                                                                                     "data":  {
+                                                                                                  "$ref":  "#/components/schemas/BlogRecord"
+                                                                                              }
+                                                                                 }
+                                                              },
+                                       "BlogMutationResponse":  {
+                                                                    "type":  "object",
+                                                                    "properties":  {
+                                                                                       "message":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                       "data":  {
+                                                                                                    "$ref":  "#/components/schemas/BlogRecord"
+                                                                                                }
+                                                                                   }
+                                                                },
+                                       "ValidationError":  {
+                                                               "type":  "object",
+                                                               "properties":  {
+                                                                                  "message":  {
+                                                                                                  "type":  "string",
+                                                                                                  "example":  "The given data was invalid."
+                                                                                              },
+                                                                                  "errors":  {
+                                                                                                 "type":  "object",
+                                                                                                 "additionalProperties":  {
+                                                                                                                              "type":  "array",
+                                                                                                                              "items":  {
+                                                                                                                                            "type":  "string"
+                                                                                                                                        }
+                                                                                                                          }
+                                                                                             }
+                                                                              }
+                                                           }
+                                   }
+                   }
 }
